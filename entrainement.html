@@ -504,7 +504,7 @@ body{background:linear-gradient(180deg,rgba(7,17,31,.42) 0%,rgba(7,17,31,.93) 58
 
 <section class="sec" style="padding-top:22px">
   <div class="sec-h"><span class="no">01</span><h2>Entraînement</h2></div>
-  <p class="sec-desc">Cinq séances dans l'ordre de la file (A jambes → B push → C pull, puis D et E), peu importe le jour : si tu sautes un jour, la séance t'attend, rien ne se perd. Chaque séance s'ouvre par l'Ouverture (~8 min sur le tapis, étirements compris, à la place de l'échauffement). Tape un nom d'exercice pour sa fiche technique. Synchronisé entre tes appareils.</p>
+  <p class="sec-desc">Trois séances par semaine, dans l'ordre de la file (A jambes → B push → C pull), peu importe le jour : si tu sautes un jour, la séance t'attend, rien ne se perd. Chaque séance s'ouvre par l'Ouverture (~8 min sur le tapis, étirements compris, à la place de l'échauffement). Tape un nom d'exercice pour sa fiche technique. Synchronisé entre tes appareils.</p>
   <div class="card tr-week" id="trWeek"></div>
   <div id="trHome">
     <div class="tr-scards" id="trCards"></div>
@@ -597,7 +597,9 @@ themeBtn.addEventListener("click",async()=>{const cur=document.documentElement.g
 const BLOCK_START=new Date(2026,6,6);
 /* Ordre de la file d'attente (semaine 12, reprise du 21/09) : C d'abord (seule séance jambes, elle ne
    saute jamais), puis A et B, puis D et E en bonus. Les cartes restent affichées A → E. */
-const ORDER=["C","A","B","D","E"];
+/* 02/12/2026 (oui de Damien, bilan du 30/11) : la semaine, c'est 3 séances. D et E sortent de l'affichage
+   et de la file ; elles restent dans PROGRAM (ids et historique intacts). Pour les remettre : les rajouter ici. */
+const ORDER=["C","A","B"];
 /* Lettres AFFICHÉES (13/10/2026, demande de Damien : la 1re séance de la file s'appelle A).
    Les ids internes (C, A, B…) restent les clés de stockage de training_logs et ne changent JAMAIS :
    on ne fait que réétiqueter à l'écran. Jambes (id C) = A, Push (id A) = B, Pull (id B) = C, D et E inchangées.
@@ -637,9 +639,9 @@ const WEEKS=[
  /* S21 (23-29/11) et S22 (30/11-06/12), bilan du 23/11 (binôme, version contradicteur) : S20 faite à 3 séances sur 5 (A, B, C). Soulevé de terre 8 kg 15/15/15 RIR 4+ → 10 kg (règle remplie). Tiraillement au MILIEU du dos écrit par Damien le 18/11, pendant le goblet (17 reps), rien au soulevé, rowing 22 kg sans signal le 20/11 : pas de gel, goblet plafonné à 15 reps. Pont 16/16 RIR 2 → 7 kg. Pied « habitude » le 18/11 (1 séance A calme sur 2). Espinho annulé le 23/11 (Damien n'y va pas) : S21 et S22 sont des semaines normales, bilan suivant le lundi 30/11. Rapports : travail\2026-11-23-routine-sport-*.md */
  {name:"Semaine 21 · Soulevé de terre à 10 kg",rule:"La semaine est bouclée avec A, B et C ; D et E si tu en as envie. Pas le temps : Ouverture à 3 respirations et 2 séries par exercice. Séance A d'abord : soulevé de terre avec deux haltères de 10 kg, pont à 7 kg, soulevé et goblet arrêtés à 15 reps ; montages sous chaque nom. Padel : étape 1 sur 5. Pied gauche qui fait mal en marchant, ou cheville qui se dérobe : Dr Vide."},
  /* S22 (30/11-06/12), bilan du 30/11 (binôme, version contradicteur) : S21 faite à 3 séances sur 5 (A, B, C). Dos qui tire au soulevé de terre 10 kg le 23/11 (message de Damien du 24/11, 2e signalement) → retour à 8 kg ; un 3e → hinge à l'élastique. Pied « habitude » 2 séances A de suite (18 et 23/11) → relevé sur un pied (C12) de retour, 8 reps, étape 2 du Padel. Montées : goblet 13, pont 8, développé assis 18, rowing 23 (C et E), pull-over 21. Pompes : descente 3 s (1re série à 31). Rapports : travail\2026-11-30-routine-sport-*.md */
- {name:"Semaine 22 · Pied gauche, étape 2",rule:"La semaine est bouclée avec A, B et C ; D et E si tu en as envie. Pas le temps : Ouverture à 3 respirations et 2 séries par exercice. Séance A d'abord : soulevé de terre redescendu à 8 kg (ton dos a tiré à 10) ; 15 reps aux trois séries et il remonte. Le relevé de talon repasse sur un pied, 8 reps. Cinq charges montent (goblet, pont, développé assis, rowing, pull-over) : montages sous chaque nom. Pompes : descente en 3 s. Padel : étape 2 sur 5. Pied gauche qui fait mal en marchant, ou cheville qui se dérobe : Dr Vide."},
+ {name:"Semaine 22 · Pied gauche, étape 2",rule:"La semaine, c'est trois séances : A, B et C. Pas le temps : Ouverture à 3 respirations et 2 séries par exercice. Séance A d'abord : soulevé de terre redescendu à 8 kg (ton dos a tiré à 10) ; 15 reps aux trois séries et il remonte. Le relevé de talon repasse sur un pied, 8 reps. Cinq charges montent (goblet, pont, développé assis, rowing, pull-over) : montages sous chaque nom. Pompes : descente en 3 s. Padel : étape 2 sur 5. Pied gauche qui fait mal en marchant, ou cheville qui se dérobe : Dr Vide."},
  /* Garde-fou : si la mise à jour du lundi 07/12 glisse, le bandeau n'affiche pas « Bloc terminé ». */
- {name:"Semaine 23",rule:"Si tu lis ceci, la mise à jour du lundi 07/12 n'est pas encore passée. Continue comme la semaine dernière : séance A d'abord, puis B et C, charges déjà dans les cases, vrai RIR. D et E si tu en as envie."}
+ {name:"Semaine 23",rule:"Si tu lis ceci, la mise à jour du lundi 07/12 n'est pas encore passée. Continue comme la semaine dernière : séance A d'abord, puis B et C, charges déjà dans les cases, vrai RIR."}
 ];
 /* Date de la dernière prescription de charges par le coach.
    Le pré-remplissage des kg repart du programme pour toute séance dont le dernier log
@@ -706,7 +708,7 @@ const PROGRAM=[
     C14 (S16) = relevé à deux pieds, id neuf (même exercice que A7). C12 (relevé 1 pied) suspendu en S16,
     id conservé. C10 (assis-debout) reste le repli genou du goblet, C7 (abduction) hors séance.
     C3 (bulgare) : pas avant 2 semaines propres de goblet. Ids C6/C8/C9/C11 non réutilisés, C13 réservé aux petits sauts. */
- {id:"C",title:"Jambes",day:"Mardi",subtitle:"Jambes, elle ne saute pas",dur:33,check:{id:"pied",label:"Ton pied gauche, après cette séance",note:"Pas de mesure, pas d'examen : juste ton impression. Il est un peu plus gonflé que le droit depuis l'entorse, c'est normal et ça ne dit rien de la guérison. Chaque séance A « Comme d'habitude » : 2 reps de plus au relevé sur un pied, jusqu'à 14, puis 15.",options:[["habitude","Comme d'habitude"],["gonfle","Plus gonflé que d'habitude"],["douleur","Douloureux"]]},sessNote:"Seulement si le genou droit part en dedans, gonfle ou se dérobe : le goblet est remplacé par l'assis-debout (assis sur le canapé, lève-toi sans les mains, redescends lentement jusqu'à effleurer l'assise ; mêmes séries, note les reps dans les cases du goblet avec 0 kg).",exercises:[
+ {id:"C",title:"Jambes",day:"Mardi",subtitle:"Jambes : la séance à ne pas sauter",dur:33,check:{id:"pied",label:"Ton pied gauche, après cette séance",note:"Pas de mesure, pas d'examen : juste ton impression. Il est un peu plus gonflé que le droit depuis l'entorse, c'est normal et ça ne dit rien de la guérison. Chaque séance A « Comme d'habitude » : 2 reps de plus au relevé sur un pied, jusqu'à 14, puis 15.",options:[["habitude","Comme d'habitude"],["gonfle","Plus gonflé que d'habitude"],["douleur","Douloureux"]]},sessNote:"Seulement si le genou droit part en dedans, gonfle ou se dérobe : le goblet est remplacé par l'assis-debout (assis sur le canapé, lève-toi sans les mains, redescends lentement jusqu'à effleurer l'assise ; mêmes séries, note les reps dans les cases du goblet avec 0 kg).",exercises:[
   {id:"C4",name:"Proprioception (équilibre 1 jambe)",sets:4,target:"30 s (D, G, D, G)",weight:null,wl:"",type:"time",timeSec:30,setNotes:["droite","gauche","droite","gauche"],note:"Yeux OUVERTS. Sur la jambe DROITE d'abord, genou souple, près d'un mur : doigts au mur si tu vacilles, le chrono continue ; si l'autre pied touche le sol, la série est finie, note les secondes tenues. Droite puis gauche sans pause, 30 s de repos, et encore une fois."},
   /* S22 (30/11) : C12 (un pied) réactivé à 8 reps après 2 séances A « habitude » (18 et 23/11) ; C14 (deux pieds) retiré du tableau, id conservé. Le 09/11 la douleur était venue à 12 reps. */
   {id:"C12",name:"Relevé de talon 1 pied",sets:4,target:"8 reps, pas plus",weight:null,wl:"Poids du corps, sol plat",type:"reps",setNotes:["gauche","droite","gauche","droite"],note:"Debout sur un pied, main au mur. Pied GAUCHE d'abord : monte sur la pointe le plus haut possible, tiens 1 s, redescends en 2 s, 8 reps. Puis pied droit, 8 reps, sans pause. 60 s de repos, et encore une fois. 8 reps, pas plus, même facile. RIR : tape 4+. Saute-le si ton pied gauche t'a fait mal au réveil ou en marchant ce jour-là. Mal pendant : arrête, et réponds « Douloureux » en fin de séance."},
@@ -809,8 +811,8 @@ function renderWeek(){
   const doneToday=trLogs.some(l=>isoDay(new Date(l.date))===isoDay(d));
   const wk=trLogs.filter(l=>l.weekIndex===wi).length;
   h+='<div class="rl" style="margin-top:8px">'+(doneToday?'Séance du jour faite ✓ · prochaine : ':'À faire aujourd\'hui : ')
-   +'<button class="tr-link" style="font-size:13.5px;font-weight:600" data-open="'+nid+'">'+lab(nid)+' — '+esc(ns.title)+'</button>'
-   +' · <b style="color:var(--text)">'+wk+'/5</b> cette semaine</div>';
+   +'<button class="tr-link" style="font-size:13.5px;font-weight:600" data-open="'+nid+'">'+lab(nid)+' · '+esc(ns.title)+'</button>'
+   +' · <b style="color:var(--text)">'+wk+'/'+SESS_PER_WEEK+'</b> cette semaine</div>';
   /* Saisie commencée et pas enregistrée (sur cet appareil) : on le dit, avec le bouton pour la reprendre. */
   const dr=draftRead();const ds=dr?PROGRAM.find(s=>s.id===dr.sessionId):null;
   if(ds){const dd=new Date(dr.at);h+='<div class="rl" style="margin-top:8px;color:var(--text)">Saisie en cours non enregistrée ('+jours[dd.getDay()].slice(0,3)+' '+String(dd.getHours()).padStart(2,"0")+'h'+String(dd.getMinutes()).padStart(2,"0")+') : <button class="tr-link" style="font-size:13.5px;font-weight:600" data-open="'+ds.id+'">reprendre '+lab(ds.id)+' — '+esc(ds.title)+'</button></div>';}
@@ -828,7 +830,7 @@ function renderHome(){
   const done=trLogs.some(l=>l.sessionId===s.id&&l.weekIndex===wi);
   const isNext=(s.id===nid);
   const last=[...trLogs].reverse().find(l=>l.sessionId===s.id);
-  const tag=isNext?'→ à faire':(done?'faite cette semaine ✓':s.day+' (indicatif)');
+  const tag=isNext?'→ à faire':(done?'faite cette semaine ✓':'à suivre');
   return '<button class="tr-scard'+(done?' done':'')+(isNext?' next':'')+'" data-open="'+s.id+'">'
    +'<div class="l1"><span><span class="sid">'+lab(s.id)+'</span> <span class="st">'+esc(s.title)+'</span></span>'
    +'<span class="day'+(isNext?' nx':(done?' ok':''))+'">'+tag+'</span></div>'
@@ -960,8 +962,10 @@ function renderHistory(){
    3 jours de marge = le week-end normal du bloc (vendredi → lundi), qui ne doit rien casser.
    4 jours ou plus sans rien = décrochage réel, la série repart de zéro. */
 const STREAK_GAP=3;
-const SESS_PER_WEEK=5;
-const WEEK_FLOOR=3;                          /* S17 (26/10/2026) : A, B, C bouclent la semaine ; D et E en plus */
+const SESS_PER_WEEK=3;                       /* 02/12/2026 : objectif affiché = 3 (A, B, C), D et E retirées */
+const WEEK_FLOOR=3;
+/* Encart « Ta progression » : comparaison entre la 1re séance depuis la reprise et la dernière, lue dans training_logs. */
+const PROG_SINCE="2026-09-21";
 const BLOCK_WEEKS=WEEKS.length;              /* 5 semaines : 6 juillet → 9 août */
 const BLOCK_TOTAL=SESS_PER_WEEK*BLOCK_WEEKS; /* 25 séances prévues sur le bloc */
 
@@ -1009,8 +1013,8 @@ function renderAssiduite(){
  const reste=WEEK_FLOOR-wk;
  const bonus=wk>WEEK_FLOOR?(wk-WEEK_FLOOR):0;
  const wsub=(reste<=0)
-  ?("Semaine bouclée ✓ (A, B, C)"+(bonus?" · +"+bonus+" séance"+(bonus>1?"s":"")+" en plus":" · D et E en plus si tu en as envie"))
-  :("Encore "+reste+" séance"+(reste>1?"s":"")+" (A, B, C) pour boucler la semaine ; D et E en plus si tu en as envie.");
+  ?("Semaine bouclée ✓"+(bonus?" · +"+bonus+" séance"+(bonus>1?"s":"")+" en plus":""))
+  :("Encore "+reste+" séance"+(reste>1?"s":"")+" pour boucler la semaine.");
 
  /* 2. Série en cours */
  let ssub;
@@ -1030,10 +1034,41 @@ function renderAssiduite(){
  h+='<div class="tr-atile"><div class="tr-alab">Série en cours</div>'
   +'<div class="tr-abig '+(st.n>0?"acc":"off")+'">'+st.n+'<span class="u">séance'+(st.n>1?"s":"")+'</span></div>'
   +'<div class="tr-asub">'+ssub+' <button class="tr-link" data-gloss="Série (assiduité)">règle ?</button></div></div>';
- h+='<div class="tr-atile"><div class="tr-alab">Bloc en cours</div>'
-  +'<div class="tr-abig">'+pct+'<span class="u">%</span></div>'
-  +'<div class="tr-aline"><i style="width:'+pct+'%"></i></div>'
-  +'<div class="tr-asub">'+inBlock+' / '+BLOCK_TOTAL+' séances · depuis le 6 juil. · semaine '+(wi+1)+'</div></div>';
+ h+='<div class="tr-atile"><div class="tr-alab">Séances faites</div>'
+  +'<div class="tr-abig">'+trLogs.length+'<span class="u">séance'+(trLogs.length>1?"s":"")+'</span></div>'
+  +'<div class="tr-asub">Depuis le début, le 6 juil. · semaine '+(wi+1)+'</div></div>';
+ /* Ta progression : pour chaque exercice des séances affichées, 1re séance depuis PROG_SINCE contre la dernière.
+    Charge = la plus lourde saisie avec des reps ; pompes (sans charge) = reps de la 1re série, meilleure séance.
+    Une ligne ne s'affiche que si ça a monté. Aucune nouvelle clé de stockage. */
+ const prog=[];
+ const depuis=logsByDate().filter(l=>isoDay(new Date(l.date))>=PROG_SINCE);
+ ORDER.forEach(sid=>{const s=PROGRAM.find(p=>p.id===sid);if(!s)return;
+  s.exercises.forEach(x=>{
+   if(x.type!=="reps")return;
+   const vals=[];
+   depuis.forEach(l=>{const a=(l.entries||{})[x.id];if(!Array.isArray(a))return;
+    if(x.weight!=null){
+     const w=a.filter(e=>e.reps&&e.reps!==""&&e.weight!==""&&e.weight!=null).map(e=>parseFloat(String(e.weight).replace(",","."))).filter(Number.isFinite);
+     if(w.length)vals.push(Math.max.apply(null,w));
+    }else if(x.id==="A1"){
+     const r=parseInt(a[0]&&a[0].reps,10);if(Number.isFinite(r))vals.push(r);
+    }
+   });
+   if(vals.length<2)return;
+   /* Charge : la dernière saisie, plafonnée à la charge prescrite (une charge redescendue ne s'affiche pas à son pic). */
+   const a0=vals[0];const a1=(x.weight!=null)?Math.min(vals[vals.length-1],x.weight):Math.max.apply(null,vals);
+   if(a1>a0)prog.push({name:x.name,a0:a0,a1:a1,u:(x.weight!=null)?"kg":"reps",gain:(a1-a0)/a0});
+  });
+ });
+ if(prog.length){
+  prog.sort((a,b)=>b.gain-a.gain);
+  const f=v=>String(v).replace(".",",");
+  h+='<div class="tr-atile full"><div class="tr-alab">Ta progression depuis la reprise de septembre</div>'
+   +prog.map(p=>'<div style="display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:5px 0;border-bottom:1px solid var(--line)">'
+     +'<span style="color:var(--text)">'+esc(p.name)+(p.u==="reps"?' <span style="color:var(--muted)">(1re série)</span>':'')+'</span>'
+     +'<span style="white-space:nowrap;color:var(--muted)">'+f(p.a0)+' → <b style="color:var(--text)">'+f(p.a1)+' '+p.u+'</b></span></div>').join("")
+   +'<div class="tr-asub">Ta première séance de la reprise contre où tu en es aujourd\'hui. Les kg sont ceux d\'un haltère.</div></div>';
+ }
  h+='<div class="tr-atile full"><div class="tr-anx">'
   +'<div><div class="tr-alab">Dernière séance</div>'
   +(lg
