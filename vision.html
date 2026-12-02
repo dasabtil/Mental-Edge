@@ -180,6 +180,11 @@ textarea:focus,input:focus{outline:none;border-color:var(--accent-bright);box-sh
 .letter{background:var(--surface2);border:1px solid var(--line);border-radius:var(--r);padding:24px}
 .letter .lab>span{color:var(--accent)}
 .letter p{font-family:"Playfair Display",serif;font-style:italic;font-size:16px;line-height:1.65;color:var(--text);margin:0 0 12px;white-space:pre-line;max-width:64ch}
+.bravo ul{list-style:none;margin:0;padding:0;max-width:64ch}
+.bravo li{font-family:"Playfair Display",serif;font-style:italic;font-size:16.5px;line-height:1.55;color:var(--text);padding:9px 0 9px 22px;position:relative;border-bottom:1px dashed var(--line2)}
+.bravo li:last-child{border-bottom:none}
+.bravo li::before{content:"\2713";position:absolute;left:0;top:9px;color:var(--green);font-style:normal;font-size:14px}
+.bravo .empty{color:var(--muted2);font-family:inherit;font-style:normal;font-size:13.5px}
 .socle{margin-top:46px;border-top:1px solid var(--line);padding-top:28px}
 .socle .lab>span{color:var(--accent)}
 .ngrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
@@ -599,6 +604,10 @@ body{background:linear-gradient(180deg,rgba(7,17,31,.42) 0%,rgba(7,17,31,.93) 58
   <div class="foldbody" id="fold1">
 <div class="letter"><div class="lab"><span>La lettre de Papi &mdash; mon moi futur</span></div><p id="letter"></p></div>
   </div></div>
+  <div class="foldcard"><button class="foldhead" data-fold="foldBravo"><span class="foldtitle">Bravo pour tout</span><span class="foldchev">&#8250;</span></button>
+  <div class="foldbody" id="foldBravo">
+<div class="letter bravo"><div class="lab"><span>Bravo pour tout &mdash; le chemin déjà parcouru</span></div><ul id="bravoList"></ul></div>
+  </div></div>
   <div class="foldcard"><button class="foldhead" data-fold="fold2"><span class="foldtitle">Mon journal</span><span class="foldchev">&#8250;</span></button>
   <div class="foldbody" id="fold2">
 <div class="jtabs"><button class="jtab on" data-j="grat">Gratitudes</button><button class="jtab" data-j="win">Réussites</button></div>
@@ -949,7 +958,11 @@ async function renderHistory(){
   el.innerHTML=rows.join("");
   el.querySelectorAll(".hh").forEach(h=>h.addEventListener("click",()=>h.parentElement.classList.toggle("open")));
 }
-async function boot(){const t=await store.get("theme");applyTheme(t==="dark"?"dark":"light");renderTools();await loadHeader();await loadDay();await renderWall();await renderImgWall();await renderJournal();await renderGoals();await renderHabits();await renderHistory();}
+/* Bravo pour tout : texte privé, stocké en base (clé kv bravoPourTout), jamais dans le code (repo public) */
+async function renderBravo(){const el=document.getElementById("bravoList");if(!el)return;let items=[];try{const v=await store.get("bravoPourTout");if(v)items=JSON.parse(v)||[];}catch(e){}
+ el.innerHTML="";if(!items.length){const li=document.createElement("li");li.className="empty";li.textContent="Connecte-toi pour afficher ton texte.";el.appendChild(li);return;}
+ items.forEach(t=>{const li=document.createElement("li");li.textContent=t;el.appendChild(li);});}
+async function boot(){const t=await store.get("theme");applyTheme(t==="dark"?"dark":"light");renderTools();await loadHeader();await renderBravo();await loadDay();await renderWall();await renderImgWall();await renderJournal();await renderGoals();await renderHabits();await renderHistory();}
 async function loadCloud(uid){cloud={uid:uid,cache:{}};try{const{data,error}=await window.__sb.from("kv").select("k,v");if(!error&&data&&data.length){data.forEach(r=>{cloud.cache[r.k]=r.v;});cloud.loaded=true;}}catch(e){console.error("load",e);}}
 function showLogin(){const o=document.getElementById("authOverlay");if(o)o.style.display="flex";}
 async function afterLogin(session){await loadCloud(session.user.id);const o=document.getElementById("authOverlay");if(o)o.style.display="none";const lo=document.getElementById("logoutBtn");if(lo)lo.style.display="";await boot();if(window.__flameRefresh){try{window.__flameRefresh();}catch(e){}}if(window.__progRefresh){try{window.__progRefresh();}catch(e){}}}
