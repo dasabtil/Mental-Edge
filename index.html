@@ -529,7 +529,7 @@ body{background:linear-gradient(180deg,rgba(7,17,31,.42) 0%,rgba(7,17,31,.93) 58
   <div class="sec-h"><span class="no">02</span><h2>Mes habitudes du jour</h2></div>
   <p class="sec-desc">Coche au fil de la journée. Les points montrent tes 7 derniers jours et la série par habitude.</p>
   <div class="panel-x">
-    <div class="flrow"><button class="flbtn" id="flOffToday">Jour off aujourd&rsquo;hui</button><button class="flbtn" id="flOffYest">Hier &eacute;tait off</button><span class="flsep">Flamme&nbsp;: <select id="flSeuil" class="flbtn"><option value="all">toutes</option><option value="7">7</option><option value="6">6</option><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></span></div><div id="habitList"></div>
+    <div class="flrow"><button class="flbtn" id="flOffToday">Jour off aujourd&rsquo;hui</button><button class="flbtn" id="flOffYest">Hier &eacute;tait off</button><button class="flbtn" id="flOffWe">Week-end off</button><span class="flsep">Flamme&nbsp;: <select id="flSeuil" class="flbtn"><option value="all">toutes</option><option value="7">7</option><option value="6">6</option><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></span></div><div id="habitList"></div>
     <div class="habitadd"><input type="text" id="habitInput" placeholder="Ajouter une habitude..."><input type="number" id="habitTarget" min="1" max="20" value="1" title="Nombre de fois par jour"><button class="addb" id="habitAdd">Ajouter</button></div>
   </div>
 </section>
@@ -1088,7 +1088,16 @@ function syncCtrl(off,seuil){var t=$("flOffToday"),y=$("flOffYest"),sl=$("flSeui
 var td=iso(new Date());var yd=new Date();yd.setDate(yd.getDate()-1);yd=iso(yd);
 if(t){t.classList.toggle("on",!!off[td]);t.textContent=off[td]?"Aujourd\u2019hui : off \u2713":"Jour off aujourd\u2019hui";}
 if(y){y.classList.toggle("on",!!off[yd]);y.textContent=off[yd]?"Hier : off \u2713":"Hier \u00e9tait off";}
+var w=$("flOffWe");if(w){var we=weDays();var on=!!(off[we[0]]&&off[we[1]]);w.classList.toggle("on",on);w.textContent=on?"Week-end : off ✓":"Week-end off";}
 if(sl&&sl.value!==String(seuil))sl.value=String(seuil);}
+/* dernier samedi (aujourd'hui compris) et le dimanche qui le suit */
+function weDays(){var d=new Date();d.setDate(d.getDate()-((d.getDay()+1)%7));var sa=iso(d);d.setDate(d.getDate()+1);return [sa,iso(d)];}
+async function toggleWe(){var we=weDays();
+var loc=await readK("offDays",{})||{};
+var srv=null;try{srv=await kvGet("offDays");}catch(e){}
+var off=Object.assign({},srv||{},loc);
+if(off[we[0]]&&off[we[1]]){delete off[we[0]];delete off[we[1]];}else{off[we[0]]=true;off[we[1]]=true;}
+await writeK("offDays",off);refresh();if(typeof renderHabits==="function"){try{renderHabits();}catch(e){}}}
 async function toggleOff(back){var d=new Date();d.setDate(d.getDate()-back);var k=iso(d);
 var loc=await readK("offDays",{})||{};
 var srv=null;try{srv=await kvGet("offDays");}catch(e){}
@@ -1098,6 +1107,7 @@ await writeK("offDays",off);refresh();if(typeof renderHabits==="function"){try{r
 function wire(){var t=$("flOffToday"),y=$("flOffYest"),sl=$("flSeuil");
 if(t)t.addEventListener("click",function(){toggleOff(0);});
 if(y)y.addEventListener("click",function(){toggleOff(1);});
+var w=$("flOffWe");if(w)w.addEventListener("click",function(){toggleWe();});
 if(sl)sl.addEventListener("change",async function(){await writeK("flameSeuil",sl.value);refresh();});
 document.addEventListener("click",function(e){if(e.target&&e.target.closest&&e.target.closest("#habitList .hck"))setTimeout(refresh,500);});}
 var wired=false;function wireOnce(){if(wired)return;wired=true;wire();}
