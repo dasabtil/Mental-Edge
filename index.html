@@ -495,7 +495,7 @@ body{background:linear-gradient(180deg,rgba(7,17,31,.42) 0%,rgba(7,17,31,.93) 58
 
 <section class="sec" id="matin">
   <div class="sec-h"><span class="no">01</span><h2>Le matin</h2></div>
-  <p class="sec-desc">Lancer une journée de productivité, de bien-être et d'efficacité. Je prends ma météo, j'ouvre par la gratitude, je choisis ma priorité.</p>
+  <p class="sec-desc">Lancer une journée de productivité, de bien-être et d'efficacité. Je prends ma météo, j'ouvre par mes 3 réussites ou bons moments d'hier, je choisis ma priorité.</p>
   <div class="meteo" id="meteoAM">
     <div class="lab"><span>Météo du matin</span></div>
     <p class="note">Trois notes et tes heures de sommeil. Si rien ne sort de l&rsquo;ordinaire, l&rsquo;écran te le dit en une ligne et tu passes &agrave; la suite.</p>
@@ -513,10 +513,14 @@ body{background:linear-gradient(180deg,rgba(7,17,31,.42) 0%,rgba(7,17,31,.93) 58
   </div>
   <div class="panel-x" id="ouvBlock" style="margin-bottom:18px">
     <div class="lab"><span>Mon ouverture</span></div>
-    <p class="note">Une gratitude pour ouvrir, puis l'unique priorité du jour. Prends-en une seule, mais creuse-la — elle rejoint ton journal automatiquement.</p>
+    <p class="note">Trois réussites ou bons moments d'hier pour ouvrir, puis l'unique priorité du jour. Tu peux mélanger les deux. Ils rejoignent ton journal, onglet Réussites, à la date d'hier.</p>
     <div class="twocol">
       <div>
-        <div class="fld"><label>Ma gratitude du jour</label><textarea id="g1" style="min-height:148px" placeholder="Une chose pour laquelle je suis reconnaissant — et pourquoi elle compte..."></textarea></div>
+        <div class="fld"><label>Hier : mes 3 réussites ou bons moments</label>
+          <textarea id="g1" style="min-height:44px;margin-bottom:8px" placeholder="1. Une réussite ou un moment heureux d'hier..."></textarea>
+          <textarea id="g2" style="min-height:44px;margin-bottom:8px" placeholder="2."></textarea>
+          <textarea id="g3" style="min-height:44px" placeholder="3."></textarea>
+        </div>
       </div>
       <div><div class="fld"><label>Ma tâche la plus importante aujourd'hui (le one thing)</label><textarea id="intent" style="min-height:148px" placeholder="La seule chose qui, faite, rendra la journée réussie..."></textarea></div></div>
     </div>
@@ -864,13 +868,15 @@ function renderPM(v){
 $("#pmBtn").addEventListener("click",async()=>{if(renderPM(pmVals)){await store.set("meteoPM:"+TODAY,JSON.stringify(pmVals));const e=$("#pmSaved");e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1800);}});
 
 // daily text + journal feed
-const avantFields={g1:"#g1",intent:"#intent"};
+const avantFields={g1:"#g1",g2:"#g2",g3:"#g3",intent:"#intent"};
+// Les 3 réussites ou bons moments du matin parlent d'hier : rangés dans les Réussites à la date d'hier, sans toucher aux autres entrées de ce jour-là.
+async function feedMatin(texts){const y=new Date(now);y.setDate(y.getDate()-1);const d=isoDay(y);let a=await getJSON("userWin",[]);a=a.filter(x=>x.src!=="matin:"+TODAY);texts.filter(t=>t&&t.trim()).forEach(t=>a.push({d:d,place:"",text:t.trim(),auto:true,src:"matin:"+TODAY}));await setJSON("userWin",a);}
 const apresFields={proud:"#proud",decision:"#decision",learned:"#learned",winday:"#winday"};
 async function feedJournal(key,date,texts){let a=await getJSON(key,[]);a=a.filter(x=>!(x.auto&&x.d===date));texts.filter(t=>t&&t.trim()).forEach(t=>a.push({d:date,place:"",text:t.trim(),auto:true}));await setJSON(key,a);}
 async function saveBlock(kind){
   const map=kind==="avant"?avantFields:apresFields;const obj={};for(const k in map)obj[k]=$(map[k]).value;
   await store.set(kind+":"+TODAY,JSON.stringify(obj));
-  if(kind==="avant")await feedJournal("userGrat",TODAY,[obj.g1]);
+  if(kind==="avant")await feedMatin([obj.g1,obj.g2,obj.g3]);
   if(kind==="apres"){await feedJournal("userWin",TODAY,[obj.winday]);}
   renderJournal();
   const tag=kind==="avant"?"#savedAvant":"#savedApres";const el=$(tag);el.classList.add("show");if(kind!=="avant")setTimeout(()=>el.classList.remove("show"),1800);
