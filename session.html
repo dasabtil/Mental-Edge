@@ -592,7 +592,7 @@ body{background:linear-gradient(180deg,rgba(7,17,31,.42) 0%,rgba(7,17,31,.93) 58
 </style>
 <section class="sec" id="ingame">
   <div class="sec-h"><span class="no">4</span><h2>In-game &mdash; le check horaire</h2></div>
-  <p class="sec-desc">Au lancement, une petite fenêtre s'ouvre à côté des tables et reste là toute la session : tes mains clés taguées, le check de la pause à :55, la reprise à l'heure pile, et la clôture avec le cool-down avant d'éteindre.</p>
+  <p class="sec-desc">Au lancement, une petite fenêtre s'ouvre à côté des tables. Tu peux la réduire : elle revient devant toute seule à :55 (check de la pause) et à l'heure pile (reprise). Dedans : tes mains clés taguées et la clôture avec le cool-down avant d'éteindre. Une session oubliée ouverte se clôture seule au bout de 12 h.</p>
   <div class="panel-x" id="igPanel">
     <div class="fld"><label>Qui je suis aujourd'hui, en une phrase (rappelée à chaque reprise)</label><input type="text" id="igIdent" placeholder="Patient, précis, courageux&hellip;" autocomplete="off"></div>
     <div class="igbar">
@@ -638,7 +638,7 @@ body{background:linear-gradient(180deg,rgba(7,17,31,.42) 0%,rgba(7,17,31,.93) 58
 <div class="igov" id="igEndOv">
   <div class="igcard">
     <h3>Fin de session</h3>
-    <p class="igsub">Une seule question, puis la météo du soir juste en dessous.</p>
+    <p class="igsub">Une seule question, et c'est fini.</p>
     <div class="fld"><label>MTT joués aujourd'hui (optionnel)</label><input type="number" id="igMtt" min="0" step="1" placeholder="ex : 22"></div>
     <div class="igact"><button class="save" id="igEndOk">Terminer</button><button class="igskip" id="igEndCancel">Annuler</button></div>
   </div>
@@ -650,7 +650,7 @@ body{background:linear-gradient(180deg,rgba(7,17,31,.42) 0%,rgba(7,17,31,.93) 58
   <div class="reacts" id="reacts"></div>
 </section>
 
-<section class="sec" id="bilan">
+<section class="sec" id="bilan" style="display:none!important">
   <div class="sec-h"><span class="no">6</span><h2>Bilan &mdash; après la session</h2></div>
   <p class="sec-desc">Le cool-down. Je renforce le processus, pas le score. Une bonne décision compte, même si le coup est perdu.</p>
   <div class="meteo" id="meteoPM">
@@ -746,10 +746,7 @@ body{background:linear-gradient(180deg,rgba(7,17,31,.42) 0%,rgba(7,17,31,.93) 58
 
 
 
-<section class="socle">
-  <div class="lab"><span>Le socle &mdash; pourquoi ça marche</span></div>
-  <div class="ngrid" id="neuro"></div>
-</section>
+<div id="neuro" hidden></div>
 
 
 
@@ -1320,14 +1317,17 @@ if(document.readyState!=="loading")wire();else window.addEventListener("DOMConte
 <script>
 /* ---- In-game : check horaire à :55 (pause MTT), rappel d'identité à l'heure pile (reprise), mains clés, clôture ----
    Etat dans la cle kv "sess:AAAA-MM-JJ" (jour de depart) : {start,end,ident,checks:[{ts,t,slot,r,d,c,note}],notes:[{ts,t,tag,text,ctx}],mtt,lastCheckSlot,lastIdSlot}.
-   La fenetre de session s'ouvre au lancement : Picture-in-Picture de document (reste au-dessus de Winamax) ou fenetre classique.
-   Elle est rendue depuis cette page (meme origine) : aucun script dans la fenetre elle-meme. */
+   La fenetre de session s'ouvre au lancement : fenetre classique, reductible (plus de Picture-in-Picture, qui restait bloque au premier plan).
+   A :55 et a l'heure pile, la page la ramene devant (focus depuis l'ouvreur) ; si elle a ete fermee, on tente de la rouvrir.
+   Elle est rendue depuis cette page (meme origine) : aucun script dans la fenetre elle-meme.
+   Une session oubliee ouverte est cloturee automatiquement apres MAXDUR (sinon elle sonnait indefiniment, y compris le lendemain). */
 (function(){
  function $(i){return document.getElementById(i);}
  const CRIT=[["r","Réactions émotionnelles"],["d","Discipline sur le plan"],["c","Concentration"]];
  const PMQ=[["decisions","Qualité de mes décisions"],["emo","Gestion émotionnelle"],["energie","Énergie restante"]];
  const TAGS=["3-bet pot","Bounty","ICM","Bluff","Bluffcatch","Sizing","Tilt","À revoir"];
  const GUARD=3*60000; // pas de check ni de rappel dans les 3 premieres minutes
+ const MAXDUR=12*3600000; // au-dela de 12 h sans cloture, la session est consideree comme oubliee
  let DAY=TODAY; // jour de depart de la session (une session peut passer minuit)
  const KEY=()=>"sess:"+DAY;
  let S=null,pop=null,popView="main",popTimer=null,ckVals={},ckSlot=null,endVals={},lastTag="";
@@ -1354,7 +1354,11 @@ if(document.readyState!=="loading")wire();else window.addEventListener("DOMConte
    DAY=TODAY;S=await getJSON(KEY(),null);
    if(!S||!S.start){const y=new Date();y.setDate(y.getDate()-1);const yk=isoDay(y);const ys=await getJSON("sess:"+yk,null);if(ys&&ys.start&&!ys.end){S=ys;DAY=yk;}} // session de la veille encore ouverte : on la reprend
    if(S&&!S.notes)S.notes=[];
+   if(active()&&stale()){await autoClose();if(DAY!==TODAY){S=null;DAY=TODAY;}} // session oubliee : on la cloture, et celle de la veille ne squatte pas la page du jour
  }
+ function stale(){return Date.now()-new Date(S.resumedAt||S.start)>MAXDUR;}
+ function lastActivity(){let t=S.resumedAt||S.start;(S.checks||[]).concat(S.notes||[]).forEach(x=>{if(x.ts&&x.ts>t)t=x.ts;});return t;} // derniere trace : check ou main notee, sinon depart
+ async function autoClose(){S.end=lastActivity();S.autoClosed=true;await save();}
  async function save(){await setJSON(KEY(),S);const e=$("igSaved");if(e){e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1500);}}
  function active(){return !!(S&&S.start&&!S.end);}
  window.__igActive=active;
@@ -1371,7 +1375,7 @@ if(document.readyState!=="loading")wire();else window.addEventListener("DOMConte
      (S.notes||[]).map(x=>({ts:x.ts||"",h:`<div class="igc ident"><span class="t">${x.t}</span>${x.tag?`<span class="tx">${esc(x.tag)}</span>`:""}<span>${esc(x.text)}</span>${x.ctx?`<span class="n">état ${x.ctx.r}/${x.ctx.d}/${x.ctx.c}</span>`:""}</div>`})));
    rows.sort((a,b)=>a.ts<b.ts?-1:1);
    el.innerHTML=rows.map(r=>r.h).join("");
-   $("igSum").innerHTML=S.end?(`<b style="color:var(--text)">Session clôturée.</b> `+window.__igSummary(S,false)+`<br><span style="font-size:12.5px">Une nouvelle session aujourd'hui s'ajoutera à celle-ci (checks et mains conservés).</span>`):"";
+   $("igSum").innerHTML=S.end?(`<b style="color:var(--text)">${S.autoClosed?"Session clôturée automatiquement (oubliée ouverte).":"Session clôturée."}</b> `+window.__igSummary(S,false)+`<br><span style="font-size:12.5px">Une nouvelle session aujourd'hui s'ajoutera à celle-ci (checks et mains conservés).</span>`):"";
    $("igCount").textContent=(S.checks||[]).length;
  }
  function ui(){
@@ -1401,7 +1405,7 @@ if(document.readyState!=="loading")wire();else window.addEventListener("DOMConte
    await save();ui();return true;
  }
  async function endSession(v){ // v : {mtt, pm:{decisions,emo,energie}, proud, decision, learned}
-   if(!S)return;S.end=new Date().toISOString();
+   if(!S)return;S.end=new Date().toISOString();delete S.autoClosed;
    if(v.mtt!=null&&String(v.mtt).trim()!=="")S.mtt=Math.max(0,parseInt(v.mtt,10)||0);
    const d=DAY;
    if(v.pm&&v.pm.decisions!=null&&v.pm.emo!=null&&v.pm.energie!=null){await store.set("meteoPM:"+d,JSON.stringify(v.pm));S.pm=v.pm;}
@@ -1411,7 +1415,8 @@ if(document.readyState!=="loading")wire();else window.addEventListener("DOMConte
    if(typeof renderHistory==="function"){try{renderHistory();}catch(e){}}
  }
  /* ---------- overlays de la page (secours quand la fenetre est fermee) ---------- */
- function openCheck(slot){
+ async function openCheck(slot){
+   if(slot&&!popOpen())await openPop(true); // sonnerie avec fenetre fermee : on tente de la rouvrir (possible si les pop-ups du site sont autorisees)
    if(popOpen()){popView="check";ckVals={};ckSlot=slot;popRender();return;}
    ckSlot=slot;ckVals={};
    $("igCkTime").textContent=hm(new Date());
@@ -1421,7 +1426,8 @@ if(document.readyState!=="loading")wire();else window.addEventListener("DOMConte
    $("igCkNote").value="";
    $("igCheckOv").classList.add("show");
  }
- function openIdent(){
+ async function openIdent(){
+   if(!popOpen())await openPop(true);
    if(popOpen()){popView="reprise";popRender();clearTimeout(openIdent._t);openIdent._t=setTimeout(()=>{if(popView==="reprise"){popView="main";popRender();}},60000);return;}
    $("igIdTime").textContent=hm(new Date());
    $("igIdText").textContent=identText()||mantra();
@@ -1433,6 +1439,7 @@ if(document.readyState!=="loading")wire();else window.addEventListener("DOMConte
  /* ---------- horloge ---------- */
  function loop(){
    if(!active()){popTick();return;}
+   if(stale()){autoClose().then(()=>{if(popOpen()){popView="done";popRender();}ui();});return;}
    const d=new Date(),h=d.getHours(),m=d.getMinutes(),since=d-new Date(S.start);
    $("igDur").textContent=fmtDur(since);
    const inCheck=(m>=55),inId=(m<=4);
@@ -1471,12 +1478,12 @@ if(document.readyState!=="loading")wire();else window.addEventListener("DOMConte
  .done{font-size:13px;line-height:1.5;color:#A6AFBF}.done b{color:#E6E9EE}
  `;
  function popOpen(){return !!(pop&&!pop.closed&&pop.document&&pop.document.body);}
- async function openPop(){
+ async function openPop(silent){ // silent===true : reouverture automatique a une sonnerie, sans alerte si le navigateur bloque
    if(popOpen()){try{pop.focus();}catch(e){}popRender();return;}
    pop=null;
-   try{if("documentPictureInPicture" in window){pop=await window.documentPictureInPicture.requestWindow({width:360,height:560});}}catch(e){pop=null;}
-   if(!pop){try{pop=window.open("","me-ingame","width=380,height=600,resizable=yes,scrollbars=no,menubar=no,toolbar=no,location=no,status=no");}catch(e){pop=null;}}
-   if(!pop){alert("Fenêtre bloquée par le navigateur : autorise les fenêtres pour ce site, puis clique « Rouvrir la fenêtre de session ».");return;}
+   let pos="";try{pos=",left="+Math.max(0,(screen.availLeft||0)+screen.availWidth-400)+",top="+((screen.availTop||0)+40);}catch(e){}
+   try{pop=window.open("","me-ingame","popup=yes,width=380,height=600,resizable=yes,scrollbars=no,menubar=no,toolbar=no,location=no,status=no"+pos);}catch(e){pop=null;}
+   if(!pop){if(silent===true)return;alert("Fenêtre bloquée par le navigateur : autorise les fenêtres pour ce site, puis clique « Rouvrir la fenêtre de session ».");return;}
    const doc=pop.document;
    try{doc.open();doc.write('<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Mental Edge · Session</title></head><body></body></html>');doc.close();}catch(e){}
    const st=doc.createElement("style");st.textContent=POPCSS;doc.head.appendChild(st);
@@ -1500,10 +1507,11 @@ if(document.readyState!=="loading")wire();else window.addEventListener("DOMConte
    if(!popOpen())return;
    const b=pop.document.body;let h=popHead();
    if(popView==="check"){
-     h+=`<p class="ttl">Check ${hm(new Date())} · la pause</p><p class="sub">Trois notes, quinze secondes. Un score, pas un jugement.</p><div class="scroll">${segHTML(CRIT,ckVals)}<input id="pcknote" placeholder="Main clé, lecture, insight (optionnel)" maxlength="200"></div><div class="act"><button class="ok" id="pckok">Valider</button><button class="gh" id="pckskip">Passer</button></div>`;
+     h+=`<p class="ttl">Check ${hm(new Date())} · la pause</p><p class="sub">Trois notes, quinze secondes. Un score, pas un jugement.</p><div class="scroll">${segHTML(CRIT,ckVals)}<input id="pcknote" placeholder="Main clé, lecture, insight (optionnel)" maxlength="200"></div><div class="act"><button class="ok" id="pckok">Valider</button><button class="gh" id="pckskip">Passer</button><button class="gh end" id="pckend">Terminer</button></div>`;
      b.innerHTML=h;bindSeg(ckVals);
      pq("#pckok").addEventListener("click",async()=>{const ok=await submitCheck(ckVals,pq("#pcknote").value,ckSlot);if(!ok){pq("#pckok").textContent="Les trois notes";setTimeout(()=>{const x=pq("#pckok");if(x)x.textContent="Valider";},1200);return;}popView="main";popRender();});
      pq("#pckskip").addEventListener("click",()=>{popView="main";popRender();});
+     pq("#pckend").addEventListener("click",()=>{endVals={};popView="end";popRender();});
      try{pop.focus();}catch(e){}
    }else if(popView==="reprise"){
      const o=objText();
@@ -1524,7 +1532,7 @@ if(document.readyState!=="loading")wire();else window.addEventListener("DOMConte
      pq("#pendback").addEventListener("click",()=>{popView="main";popRender();});
    }else if(popView==="done"||!active()){
      const n=(S&&S.checks||[]).length,nn=(S&&S.notes||[]).length;
-     h+=`<p class="ttl">Session clôturée.</p><div class="done"><b>${n}</b> check${n>1?"s":""} · <b>${nn}</b> main${nn>1?"s":""} notée${nn>1?"s":""}${S&&S.mtt!=null?` · <b>${S.mtt}</b> MTT`:""}<br>Le bilan est enregistré. Tu peux éteindre.</div><div class="foot"><span></span><button class="gh" id="pclose">Fermer la fenêtre</button></div>`;
+     h+=`<p class="ttl">Session clôturée.</p><div class="done">${S&&S.autoClosed?"Clôturée automatiquement : elle était restée ouverte plus de 12 h.<br>":""}<b>${n}</b> check${n>1?"s":""} · <b>${nn}</b> main${nn>1?"s":""} notée${nn>1?"s":""}${S&&S.mtt!=null?` · <b>${S.mtt}</b> MTT`:""}<br>Le bilan est enregistré. Tu peux éteindre.</div><div class="foot"><span></span><button class="gh" id="pclose">Fermer la fenêtre</button></div>`;
      b.innerHTML=h;pq("#pclose").addEventListener("click",()=>{try{pop.close();}catch(e){}});
    }else{
      const notes=(S.notes||[]).slice().reverse();
@@ -1550,7 +1558,7 @@ if(document.readyState!=="loading")wire();else window.addEventListener("DOMConte
  }
  /* ---------- actions de la page ---------- */
  async function start(){
-   if(S&&S.end&&DAY===TODAY){S.end=null;S.resumedAt=new Date().toISOString();S.lastCheckSlot=null;S.lastIdSlot=null;} // meme jour : on garde les checks, les mains et les MTT deja saisis
+   if(S&&S.end&&DAY===TODAY){S.end=null;delete S.autoClosed;S.resumedAt=new Date().toISOString();S.lastCheckSlot=null;S.lastIdSlot=null;} // meme jour : on garde les checks, les mains et les MTT deja saisis
    else if(!S||S.end){DAY=TODAY;S={start:new Date().toISOString(),end:null,ident:"",checks:[],notes:[],mtt:null,lastCheckSlot:null,lastIdSlot:null};}
    S.ident=($("igIdent").value||"").trim();
    try{if("Notification" in window&&Notification.permission==="default")Notification.requestPermission();}catch(e){}
